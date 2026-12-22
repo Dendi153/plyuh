@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Плюх: авіаквитки до моря</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Демонстраційний сайт авіаквитків: вибір країни й міста, розклад, ціни та бронювання на тлі живої води біля вілл на Балі.">
+<meta name="theme-color" content="#06464f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230aa0a8'/%3E%3Cpath d='M16 5c4 6 7 9.500 7 14a7 7 0 0 1-14 0c0-4.500 3-8 7-14z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="wait">
+
+<div id="bg" aria-hidden="true"><canvas id="sea"></canvas><canvas id="flat" hidden></canvas></div>
+
+<div id="intro">
+  <div class="alt" aria-hidden="true"><span id="altN">10 400</span><small>метрів до води</small></div>
+  <button id="skip" type="button">Пропустити</button>
+</div>
+
+<header class="top" data-ui>
+  <a class="logo" href="#top" aria-label="Плюх, на головну"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c5 7.500 9.500 11.500 9.500 17A9.500 9.500 0 0 1 2.500 18C2.500 12.500 7 8.500 12 1z"/></svg>плюх</a>
+  <nav>
+    <a href="#flights">Розклад</a>
+    <button type="button" id="mine">Мої броні<b id="mineN" hidden></b></button>
+    <button type="button" id="snd" aria-pressed="true" aria-label="Звук води"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1 aria-label="Куди летимо?"><span aria-hidden="true">Куди</span> <span aria-hidden="true">летимо?</span></h1>
+    <p class="tip" id="tip">Натисни на воду</p>
+
+    <form id="find" data-ui novalidate>
+      <div class="modes" role="radiogroup" aria-label="Тип подорожі">
+        <label><input type="radio" name="round" value="1" checked><span>Туди й назад</span></label>
+        <label><input type="radio" name="round" value="0"><span>В один бік</span></label>
+      </div>
+      <div class="fields">
+        <button type="button" class="f" data-pop="from" aria-haspopup="dialog" aria-expanded="false"><small>Звідки</small><b id="fFrom"></b><i id="fFromC"></i></button>
+        <button type="button" id="swap" aria-label="Поміняти міста місцями"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h14m-4-4 4 4-4 4M20 15.500H6m4-4-4 4 4 4"/></svg></button>
+        <button type="button" class="f" data-pop="to" aria-haspopup="dialog" aria-expanded="false"><small>Куди</small><b id="fTo"></b><i id="fToC"></i></button>
+        <button type="button" class="f" data-pop="d1" aria-haspopup="dialog" aria-expanded="false"><small>Туди</small><b id="fD1"></b><i id="fD1C"></i></button>
+        <button type="button" class="f" data-pop="d2" aria-haspopup="dialog" aria-expanded="false"><small>Назад</small><b id="fD2"></b><i id="fD2C"></i></button>
+        <button type="button" class="f" data-pop="pax" aria-haspopup="dialog" aria-expanded="false"><small>Хто летить</small><b id="fPax"></b><i id="fPaxC"></i></button>
+        <button type="submit" class="go">Знайти квитки</button>
+      </div>
+      <p class="demo">Демо-сайт: рейси, авіакомпанії та ціни вигадані, квитки несправжні.</p>
+    </form>
+  </section>
+
+  <section id="flights" aria-live="polite" aria-label="Розклад рейсів">
+    <div class="board" data-ui>
+      <div class="legs" id="legs"></div>
+      <h2 id="rTitle"></h2>
+      <p id="rSub"></p>
+      <div class="days" id="days" role="group" aria-label="Ціни на сусідні дати"></div>
+    </div>
+    <div class="cols">
+      <details class="filters" id="filters" data-ui open></details>
+      <div class="res">
+        <div class="sort" id="sort" role="group" aria-label="Сортування" data-ui></div>
+        <ol id="list"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-ui>
+  <p><b>Це демонстрація.</b> Міста й аеропорти справжні. Рейси, авіакомпанії, розклад і ціни вигадані. Оплати немає, дані карток і документів сайт не питає. Броні зберігаються лише в цьому браузері.</p>
+  <button type="button" id="again">Переглянути заставку ще раз</button>
+</footer>
+
+<div id="pop" role="dialog" data-ui hidden></div>
+<dialog id="book" data-ui aria-labelledby="bTitle"></dialog>
+<dialog id="trips" data-ui aria-labelledby="tTitle"></dialog>
+
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
