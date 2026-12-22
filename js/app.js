@@ -256,10 +256,10 @@
   $('#mine').addEventListener('click', openTrips);
 
   /* ================= звук: плюх собирается из синуса и шума ================= */
-  let ac = null, noise = null, sound = store.get('sound', true) !== false;
+  let ac = null, noise = null, touched = false, sound = store.get('sound', true) !== false;
   function plop(v, pan) {
-    if (!sound || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; try { // до первого действия человека браузер звук не пускает
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    if (!sound || !touched && navigator.userActivation && !navigator.userActivation.hasBeenActive) return; try { // до первого действия человека браузер звук не пускает
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => { });
       if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .7, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
       const t = ac.currentTime + .005, out = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; out.gain.value = .22 * v; if (p) { p.pan.value = pan || 0; out.connect(p); p.connect(ac.destination); } else out.connect(ac.destination);
       const tone = (at, f0, f1, len, g) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len); a.gain.setValueAtTime(0, t + at); a.gain.linearRampToValueAtTime(g, t + at + .008); a.gain.exponentialRampToValueAtTime(.001, t + at + len); o.connect(a); a.connect(out); o.start(t + at); o.stop(t + at + len + .02); };
@@ -283,8 +283,16 @@
   }
   const free = e => !e.target.closest('[data-ui],#intro,dialog') && !document.querySelector('dialog[open]');
   function hit(e) { if (!document.body.classList.contains('ready') || !free(e)) return; if ((flat || S.splash)(e.clientX, e.clientY)) { $('#tip').classList.add('done'); } }
-  document.addEventListener('pointerdown', e => { if (opener && !e.target.closest('#pop,[data-pop]')) { closePop(); hit.skip = e.timeStamp; return; } if (e.pointerType === 'mouse' && e.button === 0) hit(e); });
-  document.addEventListener('click', e => { if (e.pointerType && e.pointerType !== 'mouse' && !(e.timeStamp - (hit.skip || -1e4) < 700)) hit(e); }); // на телефоне ждём именно тап, а не начало прокрутки
+  // На телефоне ждём именно тап, а не начало прокрутки. На click полагаться нельзя: Safari на iPhone шлёт его с pointerType "mouse" или не шлёт вовсе
+  let tap = null;
+  document.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) { tap = null; return; } // второй палец: это масштаб
+    tap = null; if (opener && !e.target.closest('#pop,[data-pop]')) { closePop(); return; }
+    if (e.pointerType !== 'mouse') tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; else if (e.button === 0) hit(e);
+  });
+  document.addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14 && e.timeStamp - p.t < 700) { touched = true; hit(e); } });
+  document.addEventListener('pointercancel', () => { tap = null; });
+  document.addEventListener('touchend', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => { }); }, { passive: true }); // iPhone включает звук только отсюда
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; S.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); if (free(e) && !flat) S.trail(e.clientX, e.clientY); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && opener) { e.preventDefault(); closePop(true); } });
   const onScroll = () => { S.scroll(Math.min(1, scrollY / (innerHeight * .9))); $('.top').classList.toggle('on', scrollY > innerHeight * .55); if (opener && innerWidth > 700) place(); }; addEventListener('scroll', onScroll, { passive: true });

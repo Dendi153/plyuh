@@ -213,7 +213,8 @@
   const px4 = new Float32Array(4);
   function isWater(cx, cy) { // спрашиваем у кадра, вода ли под пальцем
     const r = cv.getBoundingClientRect(), x = floor((cx - r.left) / r.width * cv.width), y = floor((1 - (cy - r.top) / r.height) * cv.height);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb.scene.f); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, px4); return px4[3] > 300;
+    px4[3] = NaN; gl.bindFramebuffer(gl.FRAMEBUFFER, fb.scene.f); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, px4);
+    return !(px4[3] <= 300); // видеокарта не дала прочитать кадр: верим лучу, он уже попал в воду
   }
   function splash(cx, cy) {
     if (!ok || !cam || st.intro) return false;
